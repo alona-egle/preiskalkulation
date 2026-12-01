@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preiskalkulation im Handel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#172e29;font:16px/1.5 "DM Sans",system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:42px 24px}header{border-top:5px solid #225648;padding-top:20px}h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:500;line-height:1.12}h1{font-size:clamp(38px,6vw,68px);letter-spacing:-.045em;margin:0}header p{margin:12px 0 25px;color:#4f625b}.summary{background:#163e34;color:white;display:grid;grid-template-columns:repeat(3,1fr);padding:22px;border-radius:12px;gap:12px}.summary strong{display:block;color:#d9edab;font-size:clamp(22px,3vw,38px);font-variant-numeric:tabular-nums}.grid{display:grid;grid-template-columns:minmax(260px,.78fr) minmax(0,1.35fr);gap:22px;margin-top:22px;align-items:start}.panel{background:#fff;border:1px solid #d5dcd5;border-radius:12px;padding:24px}h2{font-size:28px;margin:0 0 16px}fieldset{border:0;margin:0 0 20px;padding:0}legend{font-weight:bold;margin-bottom:8px}label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0;font-size:14px}.field{display:flex;align-items:center;border:1px solid #aebdb6;border-radius:6px;padding:4px 8px;gap:4px}.field:focus-within{outline:2px solid #227452}.field span{color:#57665e}input{width:7ch;text-align:right;font:inherit;color:inherit;padding:5px 0;border:0;outline:none;background:transparent}input[aria-invalid=true]{background:#ffdfd7}button{border:1px solid #92a69d;background:white;border-radius:6px;padding:9px 13px;color:inherit;cursor:pointer}table{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 22px}th,td{text-align:left;padding:7px 4px;border-bottom:1px solid #e1e7e1}th{font-weight:500}td{text-align:right;font-variant-numeric:tabular-nums}small{display:block;color:#57665e;font-size:12px}.total{background:#e8efdf;font-weight:bold}.total th{font-weight:bold}#error{color:#8f2f1e}.note{font-size:13px;color:#56665e;margin-bottom:0}@media(max-width:740px){main{padding:22px 12px}.grid{grid-template-columns:1fr}.summary{grid-template-columns:1fr;padding:16px}.summary div{display:flex;justify-content:space-between;align-items:center}.panel{padding:18px}}
+nav{display:flex;gap:6px;border-bottom:1px solid #c2cec6;margin:0 0 20px;padding-bottom:12px}nav button{font-size:15px}button[aria-pressed=true],button.primary{background:#225648;color:white}select{font:inherit;width:100%;padding:9px;color:inherit;background:white;border:1px solid #aebdb6;border-radius:6px}#practice label[for]{margin-top:16px}#meta{color:#467255;font-weight:650;margin-bottom:8px}#facts{display:grid;grid-template-columns:1fr auto;gap:3px 14px;padding:14px;background:#f1f5ea;border-radius:8px;font-size:14px}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}#steps{margin:18px 0}#steps label{margin-bottom:0}#steps small{min-height:1em}summary{cursor:pointer;font-weight:600}details{margin:16px 0;border-top:1px solid #d5dcd5;padding-top:14px}li{margin:8px 0}#next{margin-top:4px}button:focus-visible,summary:focus-visible{outline:3px solid #678d43}
+nav{flex-wrap:wrap}#openPocket{margin-left:auto}dialog{border:1px solid #aebdb6;border-radius:14px;color:inherit;width:min(330px,94vw);padding:20px;box-shadow:0 12px 50px #173a302b}dialog::backdrop{background:#122c2440}.pocketHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.pocketHead h2{margin:0}.screen{background:#e8efdf;text-align:right;padding:10px;border-radius:7px;overflow-wrap:anywhere}#display{font-size:27px;font-variant-numeric:tabular-nums}#keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}#keys button{font-size:17px;padding:8px 0}#keys [data-key="0"]{grid-column:span 2}#keys [data-key="="]{background:#225648;color:white}#keys [data-key="clear"]{font-size:14px}
+</style></head>
+<body><main><header><h1>Preiskalkulation</h1><p>36 Übungen zur Bezugs-, Absatz- und Gesamtkalkulation</p></header><nav aria-label="Ansicht"><button id="practiceBtn" aria-pressed="true">Übungen</button><button id="calcBtn" aria-pressed="false">Freier Rechner</button><button id="openPocket">Taschenrechner</button></nav>
+<section id="practice"><div class="grid"><aside class="panel"><h2>Aufgabenauswahl</h2>
+<label for="topic">Thema</label><select id="topic"><option>Bezugskalkulation</option><option>Absatzkalkulation</option><option>Gesamtkalkulation</option></select>
+<label for="task">Übungsbeispiel</label><select id="task"></select>
+<p id="progress" class="note"></p></aside><article class="panel"><small id="meta"></small><h2 id="title"></h2><p id="scenario"></p><dl id="facts"></dl>
+<h3 id="phaseTitle"></h3><div id="trail"></div><p id="guide"></p><p class="note">Trage alle Beträge in Euro ein. Runde jeden Rechenschritt auf Cent.</p><form id="answers"><div id="steps"></div><button class="primary" id="check">Antworten prüfen</button></form><p id="feedback" role="status"></p><details id="solution"><summary>Lösungsweg anzeigen</summary><ol id="method"></ol></details><button hidden id="independent">Jetzt selbstständig lösen</button> <button id="next">Nächste Aufgabe →</button></article></div></section><div id="calculator" hidden>
+<section class="summary" aria-label="Ergebnis je Stück"><div>Einstandspreis<strong id="buy">–</strong></div><div>Listenpreis netto<strong id="net">–</strong></div><div>Listenpreis brutto<strong id="gross">–</strong></div></section>
+<div class="grid"><section class="panel"><h2>Eingaben</h2><form id="form"><fieldset id="purchase"><legend>Einkauf</legend></fieldset><fieldset id="sales"><legend>Verkauf</legend></fieldset><button type="reset">Beispielwerte laden</button></form><p id="error" role="status"></p></section>
+<section class="panel"><h2>Bezugskalkulation</h2><table aria-label="Bezugskalkulation"><tbody id="incoming"></tbody></table><h2>Absatzkalkulation</h2><table aria-label="Absatzkalkulation"><tbody id="outgoing"></tbody></table><p class="note">Jeder Rechenschritt wird auf Cent gerundet. Sonderrabatt und Mengenrabatt werden nacheinander im Hundert berechnet. Für eine Kalkulation mit nur einem Rabatt setze den Mengenrabatt auf 0 %.</p></section></div></div><dialog id="pocket" aria-labelledby="pocketTitle"><div class="pocketHead"><h2 id="pocketTitle">Taschenrechner</h2><button id="closePocket" aria-label="Taschenrechner schließen">×</button></div><div class="screen"><small id="operation">&nbsp;</small><output id="display" aria-label="Rechenergebnis">0</output></div><div id="keys"></div></dialog></main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const fields = [
+ ['purchase','Listeneinkaufspreis netto','100,00','€'],
+ ['purchase','Lieferantenrabatt','10','%'],
+ ['purchase','Lieferantenskonto','2','%'],
+ ['purchase','Bezugskosten je Stück','5,00','€'],
+ ['sales','Regienzuschlag','25','%'],
+ ['sales','Gewinnzuschlag','20','%'],
+ ['sales','Kundenskonto','2','%'],
+ ['sales','Kundenrabatt','10','%'],
+ ['sales','Umsatzsteuer','20','%'],
+ ['purchase','Fakturenspesen je Stück','0,00','€'],
+ ['sales','Mengenrabatt','0','%']
+];
+const inputs = fields.map(([group,name,value,unit]) => {
+ const label = document.createElement('label');
+ const caption=name==='Kundenrabatt'?'Kundenrabatt / Sonderrabatt':name;
+ label.innerHTML = caption+'<span class="field"><input inputmode="decimal" autocomplete="off" aria-label="'+caption+' in '+unit+'"><span>'+unit+'</span></span>';
+ byId(group).append(label);
+ const input = label.querySelector('input');
+ input.defaultValue = value;
+ return input;
+});
+byId('sales').insertBefore(inputs[10].parentElement.parentElement,inputs[8].parentElement.parentElement);
+// Beträge in Cent, Prozentsätze in Hundertstelprozent.
+const rounded = (numerator, denominator) => (numerator + denominator / 2n) / denominator;
+const percent = (base, rate) => rounded(base * rate, 10000n);
+const beforeDiscount = (base, rate) => rounded(base * 10000n, 10000n-rate);
+function money(cents){
+ return (cents/100n).toLocaleString('de-DE')+','+String(cents%100n).padStart(2,'0')+' €';
+}
+function renderRows(id,rows){
+ byId(id).innerHTML = rows.map(([label,amount,detail='',total=false]) =>
+ '<tr class="'+(total?'total':'')+'"><th scope="row">'+label+(detail?'<small>'+detail+'</small>':'')+'</th><td>'+money(amount)+'</td></tr>').join('');
+}
+function calculate(values){
+ const [list,rebate,discount,freight,overhead,profit,skonto,rabatt,tax]=values;
+ const invoice=values[9]||0n;
+ const discounted=list-percent(list,rebate);
+ const target=discounted+invoice, cash=target-percent(target,discount), buy=cash+freight;
+ const cost=buy+percent(buy,overhead), sale=cost+percent(cost,profit);
+ const credit=beforeDiscount(sale,skonto), subtotal=beforeDiscount(credit,rabatt);
+ const net=beforeDiscount(subtotal,values[10]??0n), gross=net+percent(net,tax);
+ return {invoice,discounted,list,rebate,discount,freight,overhead,profit,skonto,rabatt,tax,target,cash,buy,cost,sale,credit,subtotal,net,gross};
+}
+function update(){
+ const errors=[];
+ const values=inputs.map((input,i)=>{
+  const raw=input.value.trim().replace(',','.');
+  const valid=/^\d{1,9}(?:\.\d{1,2})?$/.test(raw);
+  const [whole,fraction='']=valid?raw.split('.'):['0'];
+  const n=BigInt(whole)*100n+BigInt(fraction.padEnd(2,'0'));
+  let hint=valid?'':'Zahl ab 0 mit maximal neun Vor- und zwei Nachkommastellen eingeben.';
+  if ([1,2].includes(i) && n>10000n) hint='Höchstens 100 % eingeben.';
+  if ([6,7,10].includes(i) && n>=10000n) hint='Wert unter 100 % eingeben.';
+  input.setAttribute('aria-invalid',String(Boolean(hint)));
+  if(hint) errors.push(fields[i][1]+' – '+hint);
+  return n;
+ });
+ byId('error').textContent=errors.join(' ');
+ if(errors.length){
+  for(const id of ['buy','net','gross']) byId(id).textContent='–';
+  for(const id of ['incoming','outgoing']) byId(id).replaceChildren();
+  return;
+ }
+ const {invoice,discounted,list,rebate,discount,freight,overhead,profit,skonto,rabatt,tax,target,cash,buy,cost,sale,credit,subtotal,net,gross}=calculate(values);
+ const basis=(i,amount)=>inputs[i].value.trim()+' % von '+money(amount);
+ renderRows('incoming',[
+ ['Listeneinkaufspreis netto',list],['− Lieferantenrabatt',list-discounted,basis(1,list)],['Rabattierter Preis',discounted],['+ Fakturenspesen',invoice],['Zieleinkaufspreis',target],
+ ['− Lieferantenskonto',target-cash,basis(2,target)],['Kassaeinkaufspreis',cash],['+ Bezugskosten',freight],['Einstandspreis',buy,'',true]]);
+ renderRows('outgoing',[
+ ['Einstandspreis',buy],['+ Regien',cost-buy,basis(4,buy)],['Selbstkostenpreis',cost],['+ Gewinn',sale-cost,basis(5,cost)],
+ ['Kassaverkaufspreis',sale],['+ Kundenskonto',credit-sale,basis(6,credit)],['Zielverkaufspreis',credit],
+ ['+ Kundenrabatt / Sonderrabatt',subtotal-credit,basis(7,subtotal)],['Zwischensumme',subtotal],
+ ['+ Mengenrabatt',net-subtotal,basis(10,net)],['Nettoverkaufspreis',net,'',true],
+ ['+ Umsatzsteuer',gross-net,basis(8,net)],['Bruttoverkaufspreis',gross,'',true]]);
+ for(const [id,value] of [['buy',buy],['net',net],['gross',gross]]) byId(id).textContent=money(value);
+}
+byId('form').addEventListener('input',update);
+byId('form').addEventListener('reset',()=>setTimeout(update,0));
+byId('form').addEventListener('submit',event=>event.preventDefault());
+update();
+const topics=['Bezugskalkulation','Absatzkalkulation','Gesamtkalkulation'];
+const products=[
+ ['T-Shirt „Sporty“',9.50],['Rucksack',48],['Leselampe',32],['Kopfhörer',64],
+ ['Fahrradhelm',59.90],['Sporttasche',38.75],['Wasserkocher',42.80],['Wanduhr',27.95],
+ ['Bürostuhl',149.90],['Werkzeugkoffer',87.65],['Campingtisch',72.45],['Lautsprecher',114.80]
+];
+const levels=['Einstieg','Aufbau','Vertiefung'];
+const percentage=n=>String(Number(n)/100).replace('.',',')+' %';
+const drafts=new Map(), solved=new Set(), positions=new Map();
+const introPhases=new Map();
+let phase=1;
+let current=null;
+function taskData(topic,index){
+ const [product,price]=products[index];
+ const level=Math.floor(index/4);
+ const j=index%4;
+ const values=[Math.round(price*100),[500,1000,1500,2000][j]+level*125,
+ level===0?0:150+j*50,150+j*75+level*80,1500+j*500+level*150,
+ 1000+j*250+level*100,level===0?0:150+j*50,level===0?0:500+j*250,2000].map(BigInt);
+ const quantity=index===0?30:10+j*5;
+ const batch=topic!==1;
+ const sporty=index===0;
+ const saleValues=sporty?[3000n,2000n,200n,500n,2000n]:values.slice(4,9);
+ let invoice=0n;
+ if(batch){
+  values[0]*=BigInt(quantity);
+  values[3]*=BigInt(quantity);
+  invoice=level===0?0n:BigInt(250+100*j);
+  if(index===0){values[1]=2000n;values[2]=200n;values[3]=2050n;}
+ }else{
+  values[1]=values[2]=values[3]=0n;
+  if(index===0) values[0]=813n;
+ }
+ const v=calculate([...values,invoice]);
+ const unit=batch?rounded(v.buy,BigInt(quantity)):v.buy;
+ const w=calculate([unit,0n,0n,0n,...saleValues]);
+ const quantityRate=300n;
+ const net=sporty?beforeDiscount(w.net,quantityRate):w.net;
+ const vat=percent(net,w.tax);
+ const purchaseFacts=[['Bestellmenge',quantity+' Stück'],['Listeneinkaufspreis der Lieferung (netto)',money(v.list)],
+  ['Lieferantenrabatt',percentage(v.rebate)],['Fakturenspesen gesamt',money(invoice)],['Lieferantenskonto',percentage(v.discount)],['Bezugskosten gesamt',money(v.freight)]];
+ const salesFacts=saleValues.map((n,i)=>[fields[i+4][1],percentage(n)]);
+ if(sporty) salesFacts.splice(3,1,['Sonderrabatt',percentage(w.rabatt)],['Mengenrabatt',percentage(quantityRate)]);
+ const facts=topic===0?purchaseFacts:topic===1?[['Einstandspreis je Stück',money(unit)],...salesFacts]:[...purchaseFacts,...salesFacts];
+ const rate=(base,n)=>money(base)+' × '+percentage(n);
+ const add=(a,b)=>money(a)+' + '+money(b);
+ const subtract=(a,b)=>money(a)+' − '+money(b);
+ const imHundert=(base,n)=>money(base)+' × '+percentage(n)+' ÷ '+percentage(10000n-n);
+ const purchase=[
+ ['Lieferantenrabatt',v.list-v.discounted,rate(v.list,v.rebate),'Berechne den Rabatt vom Listeneinkaufspreis der gesamten Lieferung.'],
+ ['Rabattierter Preis',v.discounted,subtract(v.list,v.list-v.discounted),'Ziehe den Rabattbetrag vom Listeneinkaufspreis ab.'],
+ ['Zieleinkaufspreis',v.target,add(v.discounted,invoice),'Addiere die Fakturenspesen zum rabattierten Preis.'],
+ ['Lieferantenskonto',v.target-v.cash,rate(v.target,v.discount),'Berechne das Skonto vom Zieleinkaufspreis.'],
+ ['Kassaeinkaufspreis',v.cash,subtract(v.target,v.target-v.cash),'Ziehe das Lieferantenskonto vom Zieleinkaufspreis ab.'],
+ ['Einstandspreis der Lieferung',v.buy,add(v.cash,v.freight),'Addiere die Bezugskosten zum Kassaeinkaufspreis.'],
+ ['Einstandspreis je Stück',unit,money(v.buy)+' ÷ '+quantity,'Teile den Einstandspreis der Lieferung durch die Stückzahl.']];
+ const sales=[
+ ['Regien',w.cost-unit,rate(unit,w.overhead),'Berechne die anteiligen Betriebskosten vom Einstandspreis je Stück.'],
+ ['Selbstkostenpreis',w.cost,add(unit,w.cost-unit),'Addiere die Regien zum Einstandspreis je Stück.'],
+ ['Gewinn',w.sale-w.cost,rate(w.cost,w.profit),'Berechne den Gewinnzuschlag vom Selbstkostenpreis.'],
+ ['Kassaverkaufspreis',w.sale,add(w.cost,w.sale-w.cost),'Addiere den Gewinn zum Selbstkostenpreis.'],
+ ['Kundenskonto',w.credit-w.sale,imHundert(w.sale,w.skonto),'Rechne im Hundert. Der Kassaverkaufspreis entspricht 100 % minus Skontosatz.'],
+ ['Zielverkaufspreis',w.credit,add(w.sale,w.credit-w.sale),'Addiere den Skontobetrag zum Kassaverkaufspreis.'],
+ [sporty?'Sonderrabatt':'Kundenrabatt',w.net-w.credit,imHundert(w.credit,w.rabatt),'Der Zielverkaufspreis entspricht 100 % minus Rabattsatz. Rechne den Rabatt im Hundert.'],
+ [sporty?'Zwischensumme':'Nettoverkaufspreis',w.net,add(w.credit,w.net-w.credit),'Addiere den Rabattbetrag zum Zielverkaufspreis.'],
+ ...(sporty?[
+ ['Mengenrabatt',net-w.net,imHundert(w.net,quantityRate),'Berechne den Mengenrabatt im Hundert. Die Zwischensumme entspricht 97 % des Nettoverkaufspreises.'],
+ ['Nettoverkaufspreis',net,add(w.net,net-w.net),'Addiere den Mengenrabatt zur Zwischensumme.']]:[]),
+ ['Umsatzsteuer',vat,rate(net,w.tax),'Berechne die Umsatzsteuer vom Nettoverkaufspreis.'],
+ ['Bruttoverkaufspreis',net+vat,add(net,vat),'Addiere die Umsatzsteuer zum Nettoverkaufspreis.']];
+ return {product,level,facts,rows:topic===0?purchase:topic===1?sales:[...purchase,...sales]};
+}
+function showTask(){
+ const topic=byId('topic').selectedIndex, index=byId('task').selectedIndex;
+ const data=taskData(topic,index);
+ const hasIntroduction=index===0 && (topic===0 || topic===1);
+ phase=hasIntroduction?(introPhases.get(topic)||1):2;
+ const key=phase+'-'+topic+'-'+index;
+ current={...data,key,hasIntroduction,topic};
+ const guided=phase===1, rows=data.rows, pos=positions.get(key)||0;
+ const done=guided && pos===rows.length;
+ byId('meta').textContent=topics[topic]+' · '+levels[data.level]+' · '+(index+1)+' / 12';
+ byId('title').textContent=data.product;
+ byId('scenario').textContent=[
+ 'Ein Geschäft bestellt eine Lieferung. Ermittle den Einstandspreis der Lieferung und je Stück.',
+ 'Ein Geschäft kennt den Einstandspreis je Stück. Ermittle den Bruttoverkaufspreis je Stück.',
+ 'Berechne zuerst den Einstandspreis der Lieferung. Kalkuliere anschließend mit dem gerundeten Einstandspreis je Stück bis zum Bruttoverkaufspreis.'
+ ][topic];
+ byId('facts').innerHTML=data.facts.map(([name,value])=>'<dt>'+name+'</dt><dd>'+value+'</dd>').join('');
+ byId('phaseTitle').textContent=guided?'Phase 1 · Schritt für Schritt':'Phase 2 · Selbstständig kalkulieren';
+ byId('trail').innerHTML=guided && pos?'<ol>'+rows.slice(0,pos).map(([name,value])=>'<li>'+name+' · '+money(value)+'</li>').join('')+'</ol>':'';
+ byId('guide').textContent=guided?(done?'Alle Schritte geschafft. Jetzt kannst du das Beispiel selbstständig lösen.':
+ 'Schritt '+(pos+1)+' von '+rows.length+' · '+rows[pos][3]+' Ansatz: '+rows[pos][2]):'Fülle das gesamte Kalkulationsschema aus und prüfe anschließend deine Ergebnisse.';
+ byId('steps').innerHTML=rows.map(([name],i)=>guided && i!==pos?'':'<label>'+name+'<span class="field"><input id="answer'+i+'" data-index="'+i+'" aria-describedby="hint'+i+'" inputmode="decimal" autocomplete="off"><span>€</span></span></label><small id="hint'+i+'"></small>').join('');
+ (drafts.get(key)||[]).forEach((value,i)=>{const input=byId('answer'+i);if(input) input.value=value;});
+ byId('check').textContent=guided?'Schritt prüfen':'Beispiel prüfen';
+ byId('answers').hidden=done;
+ byId('independent').hidden=!done;
+ byId('solution').hidden=!done && (guided || !solved.has(key));
+ byId('method').innerHTML=rows.map(([name,value,formula])=>'<li><b>'+name+'</b><br>'+formula+' ≈ '+money(value)+'</li>').join('');
+ byId('solution').open=false;
+ byId('feedback').textContent='';
+ updateProgress();
+}
+function updateProgress(){
+ const count=[...solved].filter(key=>key.startsWith(phase+'-')).length;
+ byId('progress').textContent=count+' von '+(phase===1?2:36)+' Aufgaben in Phase '+phase+' gelöst.';
+}
+function togglePhase(){
+ if(!current.hasIntroduction) return;
+ introPhases.set(current.topic,phase===1?2:1);
+ showTask();
+}
+byId('independent').onclick=togglePhase;
+
+function selectTopic(){
+ byId('task').innerHTML=products.map(([name],i)=>'<option>'+String(i+1).padStart(2,'0')+' · '+name+' · '+levels[Math.floor(i/4)]+'</option>').join('');
+ showTask();
+}
+byId('topic').addEventListener('change',selectTopic);
+byId('task').addEventListener('change',showTask);
+function advanceProblem(){
+ const next=byId('task').selectedIndex+1;
+ if(next===products.length) byId('topic').selectedIndex=(byId('topic').selectedIndex+1)%topics.length;
+ byId('task').selectedIndex=next%products.length;
+ showTask();
+}
+byId('next').onclick=()=>{advanceProblem();byId('task').focus()};
+byId('answers').oninput=e=>{
+ const answers=drafts.get(current.key)||[];
+ answers[Number(e.target.dataset.index)]=e.target.value;
+ drafts.set(current.key,answers);
+ byId(e.target.getAttribute('aria-describedby')).textContent='';
+ byId('feedback').textContent='';
+};
+byId('answers').onsubmit=e=>{
+ e.preventDefault();
+ const guided=phase===1, pos=positions.get(current.key)||0;
+ let hits=0;
+ current.rows.forEach(([,expected],i)=>{
+  if(guided && pos!==i) return;
+  const raw=byId('answer'+i).value.trim();
+  const match=/^(\d+)(?:[,.](\d{1,2}))?$/.exec(raw);
+  const correct=match && BigInt(match[1])*100n+BigInt((match[2]||'').padEnd(2,'0'))===expected;
+  if(correct) hits++;
+  byId('hint'+i).textContent=correct?'✓ Richtig':raw===''?'Noch offen':match?'Prüfe die Berechnungsbasis und die Rundung.':'Bitte einen Eurobetrag ohne Tausendertrennzeichen eingeben.';
+ });
+ if(guided && hits){
+  positions.set(current.key,pos+1);
+  if(pos+1===current.rows.length) solved.add(current.key);
+  showTask();
+  (byId('answer'+(pos+1))||byId('independent')).focus();
+  byId('feedback').textContent='Richtig · '+current.rows[pos][0]+' beträgt '+money(current.rows[pos][1])+'.';
+ }else if(!guided){
+  if(hits===current.rows.length) solved.add(current.key);
+  byId('feedback').textContent=hits+' von '+current.rows.length+' Rechenschritten richtig.';
+  byId('solution').hidden=!solved.has(current.key);
+  updateProgress();
+ }else byId('feedback').textContent='Versuche diesen Schritt noch einmal.';
+};
+function setView(practice){
+ byId('practice').hidden=!practice;
+ byId('calculator').hidden=practice;
+ byId('practiceBtn').setAttribute('aria-pressed',practice);
+ byId('calcBtn').setAttribute('aria-pressed',!practice);
+}
+byId('practiceBtn').onclick=()=>setView(true);
+byId('calcBtn').onclick=()=>setView(false);
+selectTopic();
+
+const pocket=byId('pocket');
+document.addEventListener('keydown',event=>{
+ if(byId('practice').hidden || pocket.open || event.defaultPrevented || event.isComposing ||
+    event.repeat || !event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
+ if(event.key.toLowerCase()==='l'){event.preventDefault();togglePhase();return;}
+ if(event.key.toLowerCase()!=='f' || event.target.isContentEditable ||
+    event.target.closest('input, textarea, select')) return;
+ event.preventDefault();
+ advanceProblem();
+});
+byId('openPocket').onclick=()=>pocket.showModal();
+byId('closePocket').onclick=()=>pocket.close();
+const operators={'+':'+','-':'−','*':'×','/':'÷'};
+const keypad=[
+ ['clear','C','Alles löschen'],['erase','⌫','Letzte Ziffer löschen'],['%','%','Prozent'],['/','÷','Dividieren'],
+ ['7'],['8'],['9'],['*','×','Multiplizieren'],['4'],['5'],['6'],['-','−','Subtrahieren'],
+ ['1'],['2'],['3'],['+','+','Addieren'],['0'],['.',',','Dezimalkomma'],['=','=','Ergebnis']
+];
+for(const [key,text,label] of keypad){
+ const button=document.createElement('button');
+ button.dataset.key=key;
+ button.textContent=text||key;
+ if(label) button.setAttribute('aria-label',label);
+ byId('keys').append(button);
+}
+let entry='0', left=null, operator=null, fresh=true;
+function resetPocket(){
+ entry='0'; left=null; operator=null; fresh=true;
+}
+function storeResult(number){
+ entry=Number.isFinite(number)?String(Number(number.toPrecision(14))):'Fehler';
+ if(entry==='Fehler'){left=null;operator=null;}
+ fresh=true;
+}
+function applyOperation(){
+ const right=Number(entry);
+ switch(operator){
+  case '+': storeResult(left+right);break;
+  case '-': storeResult(left-right);break;
+  case '*': storeResult(left*right);break;
+  case '/': storeResult(left/right);break;
+ }
+ operator=null;
+ left=null;
+}
+function pocketKey(key){
+ if(entry==='Fehler') resetPocket();
+ if(/^\d$/.test(key)){
+  if(fresh || entry==='0') entry=key;
+  else if(entry.length<15) entry+=key;
+  fresh=false;
+ }else if(key==='.'){
+  if(fresh) entry='0.';
+  else if(!entry.includes('.')) entry+='.';
+  fresh=false;
+ }else if(key==='clear') resetPocket();
+ else if(key==='erase'){
+  if(!fresh) entry=entry.slice(0,-1)||'0';
+ }else if(key==='%'){
+  const relative=operator==='+' || operator==='-';
+  storeResult(Number(entry)*(relative?left:1)/100);
+  fresh=false;
+ }else if(key in operators){
+  if(operator && !fresh) applyOperation();
+  if(entry!=='Fehler'){left=Number(entry);operator=key;fresh=true;}
+ }else if(key==='=' && operator) applyOperation();
+ byId('display').textContent=entry.replace('.',',');
+ byId('operation').textContent=operator?String(left).replace('.',',')+' '+operators[operator]:' ';
+}
+byId('keys').onclick=event=>{
+ const button=event.target.closest('button');
+ if(button) pocketKey(button.dataset.key);
+};
+pocket.addEventListener('keydown',event=>{
+ if(event.ctrlKey || event.altKey || event.metaKey) return;
+ const aliases={',':'.',Backspace:'erase',Delete:'clear'};
+ const key=aliases[event.key]||event.key;
+ if(event.key==='Enter' && event.target!==byId('closePocket')){
+  event.preventDefault();pocketKey('=');return;
+ }
+ if(keypad.some(([value])=>value===key)){
+  event.preventDefault();pocketKey(key);
+ }
+});
+</script></body></html>
